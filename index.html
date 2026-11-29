@@ -1,47 +1,80 @@
+<!--
+Author: Darius Tucker
+Date: 27NOV2026
+Class: CIT 140
+-->
+
 <!doctype html>
 <html>
-  <head>
-      <meta charset="UTF-8">
-      <title>CIT140 | Program 5</title>
-	  <script src="https://cdnjs.cloudflare.com/ajax/libs/handlebars.js/4.1.2/handlebars.min.js"></script>
-  </head>
+    <head>
+        <meta charset="UTF-8">
+        <title>CIT140 | Program 5</title>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/handlebars.js/4.1.2/handlebars.min.js"></script>
+    </head>
 
-  <body>
-      <h1>Select a Major</h1>
+    <body>
+        <h1>Select a Major</h1>
+
+        <div>
+            <button type="button" id="citBtn">CIT Majors</button>
+            <button type="button" id="busBtn">Business Majors</button>
+        </div>
+
         <div id="majorTable"></div>
-      <h3>We filter our dataset by major.</h3>
-  </body>
+        <h3>We filter our dataset by major.</h3>
 
-<!-- handlebar template from example -->
-<script type="text/x-handlebars-template" id="tableTemplate">
-   <table cellspacing='12'>
-       <tr><th>Name</th><th>Major</th><th>Midterm</th><th>Final</th></tr>
-       {{#each rows}}
-            <tr>
-                <td>{{name}}</td><td>{{major}}</td><td>{{midterm}}</td><td>{{final}}</td>
-            </tr>
-       {{/each}}
-   </table>
-</script>
+        <script type="text/x-handlebars-template" id="tableTemplate">
+            <table cellspacing="12">
+                <tr>
+                    <th>Name</th>
+                    <th>Major</th>
+                    <th>Midterm</th>
+                    <th>Final</th>
+                </tr>
 
-<script>
-    window.onload = async function() {
-        var url = "cit5students.json";
-        var response = await fetch(url);
-        if(response.ok) {
+                {{#each rows}}
+                <tr>
+                    <td>{{name}}</td>
+                    <td>{{major}}</td>
+                    <td>{{midterm}}</td>
+                    <td>{{final}}</td>
+                </tr>
+                {{/each}}
 
-            var data = await response.json();
+            </table>
+        </script>
 
-            var templateText = document.getElementById('tableTemplate').innerHTML;
-            var compiledTemplateText = Handlebars.compile(templateText);
-            compiledHtml = compiledTemplateText({ rows: data })
-			document.getElementById('majorTable').innerHTML = compiledHtml;
-        }
-        else {
-            document.querySelector('#majorTable').innerHTML = "Data not found";
-        }
+        <script>
+            async function showMajor(selectedMajor) {
+                var url = "cit5students.json";
+                var response = await fetch(url);
 
-    }
-  
-</script>
+                if (response.ok) {
+                    var data = await response.json();
+                    var filtered = data.filter((student) => student.major === selectedMajor);
+
+                    var templateText = document.getElementById("tableTemplate").innerHTML;
+                    var compiledTemplateText = Handlebars.compile(templateText);
+                    var compiledHtml = compiledTemplateText({ rows: filtered });
+
+                    document.getElementById("majorTable").innerHTML = compiledHtml;
+                } 
+                
+                else {
+                    document.getElementById("majorTable").innerHTML = "Data not found";
+                }
+            }
+
+            document.addEventListener("DOMContentLoaded", function () {
+                document.getElementById("citBtn").onclick = function () {
+                    showMajor("CIT");
+                };
+
+                document.getElementById("busBtn").onclick = function () {
+                    showMajor("BUS");
+                };
+            });
+
+        </script>
+    </body>
 </html>
